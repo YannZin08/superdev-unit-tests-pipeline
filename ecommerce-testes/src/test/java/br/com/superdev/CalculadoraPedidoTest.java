@@ -29,6 +29,30 @@ public class CalculadoraPedidoTest {
         assertEquals(37.50, subtotal, 0.001);
     }
 
+    // ===== calcularDesconto =====
+
+    // R$ 100,00 com 10% -> desconto R$ 10,00
+    @Test
+    void deveCalcularDescontoQuandoValorCemEPercentualDez(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double desconto = calculadora.calcularDesconto(100.00, 10);
+        assertEquals(10.00, desconto, 0.001);
+    }
+    // R$ 33,33 com 10% -> 3,333 arredonda para R$ 3,33
+    @Test
+    void deveArredondarDescontoParaDuasCasasDecimais(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double desconto = calculadora.calcularDesconto(33.33, 10);
+        assertEquals(3.33, desconto, 0.001);
+    }
+    // R$ 50,00 com 0% -> desconto R$ 0,00
+    @Test
+    void deveRetornarDescontoZeroQuandoPercentualZero(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double desconto = calculadora.calcularDesconto(50.00, 0);
+        assertEquals(0.00, desconto, 0.001);
+    }
+
     // ===== calcularValorFinal =====
 
     // --- Cálculo básico (menos de 10 unidades e desconto até 50%) ---
@@ -150,9 +174,4 @@ public class CalculadoraPedidoTest {
         double valorFinal = calculadora.calcularValorFinal(19.90, 2, 10);
         assertEquals(35.82, valorFinal, 0.001);
     }
-
-    /*
-    Criar 3 cenarios de teste para calcularDesconto (fazer commit e push)
-    Criar calculadoraValorFinal
-     */
 }
