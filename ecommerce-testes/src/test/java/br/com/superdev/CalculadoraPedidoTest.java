@@ -28,4 +28,114 @@ public class CalculadoraPedidoTest {
         double subtotal = calculadora.calcularSubtotal(12.50, 3);
         assertEquals(37.50, subtotal, 0.001);
     }
+
+    // ===== calcularValorFinal =====
+
+    // --- Cálculo básico (menos de 10 unidades e desconto até 50%) ---
+
+    // Cenário 1: R$ 10,00 x 3 com 10% -> R$ 27,00
+    @Test
+    void deveCalcularValorFinalQuandoPrecoDezQuantidadeTresEDescontoDez(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(10.00, 3, 10);
+        assertEquals(27.00, valorFinal, 0.001);
+    }
+    // Cenário 2: R$ 25,00 x 4 com 25% -> R$ 75,00
+    @Test
+    void deveCalcularValorFinalQuandoPrecoVinteECincoQuantidadeQuatroEDescontoVinteECinco(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(25.00, 4, 25);
+        assertEquals(75.00, valorFinal, 0.001);
+    }
+    // Cenário 3: R$ 12,50 x 8 com 15% -> R$ 85,00 (8 unidades ainda sem bônus)
+    @Test
+    void deveCalcularValorFinalQuandoQuantidadeOitoSemDescontoPorVolume(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(12.50, 8, 15);
+        assertEquals(85.00, valorFinal, 0.001);
+    }
+
+    // --- Fronteira do desconto por volume (9 x 10 unidades) ---
+
+    // Cenário 4: R$ 10,00 x 9 com 10% -> R$ 81,00 (9 unidades NÃO ganham o bônus)
+    @Test
+    void naoDeveAplicarDescontoPorVolumeQuandoQuantidadeNove(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(10.00, 9, 10);
+        assertEquals(81.00, valorFinal, 0.001);
+    }
+    // Cenário 5: R$ 10,00 x 10 com 10% -> 15% -> R$ 85,00 (10 unidades ganham o bônus)
+    @Test
+    void deveAplicarDescontoPorVolumeQuandoQuantidadeDez(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(10.00, 10, 10);
+        assertEquals(85.00, valorFinal, 0.001);
+    }
+
+    // --- Combinação das duas regras ---
+
+    // Cenário 8: R$ 10,00 x 10 com 48% -> 53% -> teto 50% -> R$ 50,00
+    @Test
+    void deveAplicarTetoDepoisDoDescontoPorVolume(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(10.00, 10, 48);
+        assertEquals(50.00, valorFinal, 0.001);
+    }
+
+    // --- Cenários extras ---
+
+    // Cenário 9: R$ 15,00 x 2 com 0% -> R$ 30,00
+    @Test
+    void deveCalcularValorFinalSemDescontoQuandoPercentualZero(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(15.00, 2, 0);
+        assertEquals(30.00, valorFinal, 0.001);
+    }
+    // Cenário 10: R$ 50,00 x 1 com 20% -> R$ 40,00
+    @Test
+    void deveCalcularValorFinalQuandoQuantidadeUm(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(50.00, 1, 20);
+        assertEquals(40.00, valorFinal, 0.001);
+    }
+    // Cenário 11: R$ 10,00 x 10 com 0% -> 5% -> R$ 95,00
+    @Test
+    void deveAplicarDescontoPorVolumeMesmoComPercentualZero(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(10.00, 10, 0);
+        assertEquals(95.00, valorFinal, 0.001);
+    }
+    // Cenário 12: R$ 5,00 x 20 com 10% -> 15% (e não 20%) -> R$ 85,00
+    @Test
+    void naoDeveSomarBonusACadaDezUnidades(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(5.00, 20, 10);
+        assertEquals(85.00, valorFinal, 0.001);
+    }
+    // Cenário 13: R$ 10,00 x 10 com 45% -> 50% -> R$ 50,00 (bônus chega exatamente no teto)
+    @Test
+    void deveManterCinquentaQuandoBonusChegaExatamenteNoTeto(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(10.00, 10, 45);
+        assertEquals(50.00, valorFinal, 0.001);
+    }
+    // Cenário 14: R$ 20,00 x 5 com 100% -> 50% -> R$ 50,00 (nunca sai de graça)
+    @Test
+    void deveLimitarDescontoEmCinquentaQuandoPercentualCem(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(20.00, 5, 100);
+        assertEquals(50.00, valorFinal, 0.001);
+    }
+    // Cenário 15: R$ 19,90 x 2 com 10% -> R$ 35,82 (centavos)
+    @Test
+    void deveCalcularValorFinalComCentavos(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(19.90, 2, 10);
+        assertEquals(35.82, valorFinal, 0.001);
+    }
+
+    /*
+    Criar 3 cenarios de teste para calcularDesconto (fazer commit e push)
+    Criar calculadoraValorFinal
+     */
 }
