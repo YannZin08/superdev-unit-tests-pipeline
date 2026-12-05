@@ -72,6 +72,23 @@ public class CalculadoraPedidoTest {
         assertEquals(85.00, valorFinal, 0.001);
     }
 
+    // --- Fronteira do teto de desconto (50% x acima de 50%) ---
+
+    // Cenário 6: R$ 20,00 x 5 com 50% -> R$ 50,00 (exatamente no teto)
+    @Test
+    void deveManterDescontoQuandoPercentualExatamenteCinquenta(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(20.00, 5, 50);
+        assertEquals(50.00, valorFinal, 0.001);
+    }
+    // Cenário 7: R$ 20,00 x 5 com 60% -> 50% -> R$ 50,00 (acima do teto)
+    @Test
+    void deveLimitarDescontoEmCinquentaQuandoPercentualSessenta(){
+        CalculadoraPedidos calculadora = new CalculadoraPedidos();
+        double valorFinal = calculadora.calcularValorFinal(20.00, 5, 60);
+        assertEquals(50.00, valorFinal, 0.001);
+    }
+
     // --- Combinação das duas regras ---
 
     // Cenário 8: R$ 10,00 x 10 com 48% -> 53% -> teto 50% -> R$ 50,00
